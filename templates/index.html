@@ -1,0 +1,90 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Home
+{% endblock %}
+
+{% block main %}
+
+    <img src="static/learn.svg" class="img-fluid d-block mx-auto"
+        style="height: 250px; width: 100%; object-fit: contain;"
+        alt="learn">
+
+    <div class="row justify-content-center mb-5 mt-4">
+        <div class="col-6 col-md-4">
+            <div class="p-3 border rounded-3 bg-light shadow-sm d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted text-uppercase fw-bold">Current Level</small>
+                    <h2 class="mb-0 text-primary fw-bold">{{ level }}</h2>
+                </div>
+                <div class="fs-1">🏆</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-4">
+            <div class="p-3 border rounded-3 bg-danger bg-opacity-10 border-danger shadow-sm d-flex justify-content-between align-items-center">
+                <div>
+                        <small class="text-danger text-uppercase fw-bold">Total Faults</small>
+                        <h2 class="mb-0 text-danger fw-bold">{{ faults }}</h2>
+                </div>
+                    <div class="fs-1">⚠️</div>
+            </div>
+        </div>
+    </div>
+
+        <div class="container py-5">
+            <div class="row g-4 justify-content-center">
+
+                <div class="col-12 col-md-4">
+                    <div class="card shadow p-4 text-center h-100 d-flex flex-column gap-3">
+                        <h2 class="mb-0">Learn New Words</h2>
+                        <img src="static/learning.svg" class="img-fluid d-block mx-auto"
+                            style="height: 250px; width: 100%; object-fit: contain;"
+                            alt="learn">
+                        <a href="/learn" class="btn btn-success w-75 mx-auto mt-auto">Start Learning</a>
+                    </div>
+                </div>
+
+                {% if level > 0 %}
+                <div class="col-12 col-md-4">
+                    <div class="card shadow p-4 text-center h-100 d-flex flex-column gap-3">
+                        <h2 class="mb-0">Revise Previous Words</h2>
+                        <img src="static/quiz.svg" class="img-fluid d-block mx-auto"
+                            style="height: 250px; width: 100%; object-fit: contain;"
+                            alt="revise">
+                        <a href="/revise" class="btn btn-primary w-75 mx-auto mt-auto">Revise Now</a>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if level > 0 %}
+                <div class="col-12 col-md-4">
+                    <div class="card shadow p-4 text-center h-100 d-flex flex-column gap-3">
+                        <h2 class="mb-0">Fix Your Faults</h2>
+                        <img src="static/choose.svg" class="img-fluid d-block mx-auto"
+                            style="height: 250px; width: 100%; object-fit: contain;"
+                            alt="mistakes">
+
+                        {% if faults >= 4 %}
+                            <a href="/faults" class="btn btn-warning w-75 mx-auto mt-auto">Review Mistakes</a>
+
+                        {% elif faults > 0 %}
+                            <div class="mt-auto">
+                                <button class="btn btn-secondary w-75 mx-auto" disabled>
+                                    Need 4 Faults to Start 🔒
+                                </button>
+                                <small class="text-muted d-block mt-2">
+                                    You have {{ faults }}/4 faults currently.
+                                </small>
+                            </div>
+
+                        {% else %}
+                            <button class="btn btn-success w-75 mx-auto mt-auto" disabled>No Mistakes! 🎉</button>
+                        {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            </div>
+        </div>
+{% endblock %}
+

@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Apology
+{% endblock %}
+
+{% block main %}
+    <div class="container d-flex justify-content-center align-items-center" style="min-height: 50vh;">
+        <div class="card shadow p-5 text-center" style="width: 100%; max-width: 600px;">
+
+            <div class="mb-4">
+                <h1 class="display-1 fw-bold text-danger">:(</h1>
+            </div>
+
+            <h2 class="display-6 fw-bold mb-3 text-secondary">
+                {{ top }}
+            </h2>
+
+            <p class="lead text-muted mb-4">
+                {{ bottom }}
+            </p>
+
+            <a href="/" class="btn btn-primary btn-lg w-50 mx-auto">Go Home</a>
+
+        </div>
+    </div>
+{% endblock %}

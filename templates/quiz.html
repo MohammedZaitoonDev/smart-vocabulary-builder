@@ -1,0 +1,185 @@
+{% extends "layout.html" %}
+{% block title %}
+    Quiz
+{% endblock %}
+
+{% block main %}
+
+    <div class="container d-flex justify-content-center align-items-center" style="min-height: 50vh;">
+        <div class="card shadow p-5 text-center" style="width: 100%; max-width: 600px;">
+
+            <h1 id="h" class="display-4 fw-bold mb-3 text-primary">Ready For Quizing?</h1>
+            <p id="p" class="lead text-muted mb-5">Click Start to begin The Quiz.</p>
+
+            <button id="s" class="btn btn-primary btn-lg w-100 mb-3">Start</button>
+            <button id="n" class="btn btn-primary btn-lg w-100 mb-3" hidden>Next</button>
+            <button id="f" class="btn btn-primary btn-lg w-100 mb-3" hidden>Finish</button>
+
+            <div id="choices-container" class="row g-2" style="display: none;">
+                <div class="col-6">
+                    <button class="choice btn btn-outline-primary w-100 h-100" data-index="0"></button>
+                </div>
+                <div class="col-6">
+                    <button class="choice btn btn-outline-primary w-100 h-100" data-index="1"></button>
+                </div>
+                <div class="col-6">
+                    <button class="choice btn btn-outline-primary w-100 h-100" data-index="2"></button>
+                </div>
+                <div class="col-6">
+                    <button class="choice btn btn-outline-primary w-100 h-100" data-index="3"></button>
+                </div>
+            </div>
+
+            <form id="finish-form" action="{{ url }}" method="post" style="display: none;">
+                <input type="hidden" name="finish_flag" value="true">
+                <input type="hidden" id="wrong" name="wrong_words_data" value="">
+            </form>
+
+        </div>
+    </div>
+    <script>
+    const wordslist = {{ words | tojson | safe }};
+    const number_of_questions = {{ numberOfQ | tojson | safe }};
+    const final_message = {{ finalMessage | tojson | safe }};
+
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        let h = document.querySelector('#h');
+        let p = document.querySelector('#p');
+        let start = document.querySelector('#s');
+        let next = document.querySelector('#n');
+        let Finish = document.querySelector('#f');
+        let buttons = document.querySelectorAll('.choice');
+        let choicesContainer = document.getElementById('choices-container');
+
+
+        let finishForm = document.querySelector('#finish-form');
+        let wrongWordsInput = document.getElementById('wrong');
+
+
+        let i = 0;
+        let rightChoice;
+        let currentWordIndex;
+        let usedWords = [];
+        let wrong_words = {};
+
+        function check() {
+            buttons.forEach(function(btn, index) {
+                btn.addEventListener('click', function() {
+
+                    buttons.forEach(function(btn, index) {
+                        btn.classList.remove('btn-danger');
+                        btn.classList.add('btn-outline-primary');
+                    });
+
+                    if (index == rightChoice) {
+                        btn.classList.remove('btn-outline-primary');
+                        btn.classList.add('btn-success');
+                        next.disabled = false;
+                        i++;
+
+                        buttons.forEach(function(btn, index) {
+                            btn.disabled = true;
+                        });
+
+                    } else {
+                        btn.classList.remove('btn-outline-primary');
+                        btn.classList.add('btn-danger');
+                        wrong_words[currentWordIndex] = (wrong_words[currentWordIndex] || 0) + 1;
+                    }
+                })
+            })
+        }
+
+        function finishQuiz() {
+            choicesContainer.style.display = 'none';
+            next.hidden = true;
+            Finish.hidden = false;
+
+            h.innerHTML = "You Finished The Quiz 🎉";
+            p.innerHTML = final_message;
+
+            wrongWordsInput.value = JSON.stringify(wrong_words);
+        }
+
+        Finish.addEventListener('click', function() {
+            finishForm.submit();
+        });
+
+        function fillChoices() {
+
+            if (i < number_of_questions && wordslist.length > 0) {
+                next.disabled = true;
+                let word;
+
+                if (usedWords.length >= wordslist.length) {
+                    word = getRandomInt(0, wordslist.length - 1);
+                } else {
+
+            do {
+                word = getRandomInt(0, wordslist.length - 1 );
+            } while (usedWords.includes(word));
+
+            usedWords.push(word);
+            }
+
+            currentWordIndex = word;
+            rightChoice = getRandomInt(0, 3);
+
+            p.innerHTML = wordslist[word]["definition"];
+
+            let usedIndices = [word];
+            buttons.forEach(function(btn, index) {
+                if (index == rightChoice) {
+                    btn.innerHTML = wordslist[word]["word"];
+                } else {
+                    let otherWord;
+
+                    if (wordslist.length < 4) {
+                        do {
+                            otherWord = getRandomInt(0, wordslist.length - 1);
+                        } while (otherWord === word);
+                    } else {
+                        do {
+                            otherWord = getRandomInt(0, wordslist.length - 1);
+                        } while (usedIndices.includes(otherWord));
+                    }
+
+                    btn.innerHTML = wordslist[otherWord]["word"];
+                    usedIndices.push(otherWord);
+                }
+        })
+            } else {
+                finishQuiz();
+            }}
+
+    start.addEventListener('click', function() {
+        if(wordslist.length === 0) {
+            h.innerHTML = "No words found!";
+            return;
+        }
+        h.innerHTML = "Choose The Right Answer";
+
+        start.hidden = true;
+        next.hidden = false;
+        next.disabled = true;
+
+        choicesContainer.style.display = 'flex';
+
+        check();
+        fillChoices();
+    });
+
+    next.addEventListener('click', function() {
+        buttons.forEach(function(btn, index) {
+            btn.disabled = false;
+            btn.classList.remove('btn-success');
+            btn.classList.add('btn-outline-primary');
+        });
+            fillChoices();
+    });
+
+</script>
+{% endblock %}

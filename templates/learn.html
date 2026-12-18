@@ -1,0 +1,102 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Learn
+{% endblock %}
+
+{% block main %}
+
+{% if words %}
+    <div class="container d-flex justify-content-center align-items-center" style="min-height: 50vh;">
+        <div class="card shadow p-5 text-center" style="width: 100%; max-width: 600px;">
+
+            <h1 id="h" class="display-4 fw-bold mb-3 text-primary">Ready To Learn?</h1>
+            <p id="p" class="lead text-muted mb-5">Click Start to begin learning.</p>
+
+            <button id="b" class="btn btn-primary btn-lg w-100 mb-3">Start</button>
+
+            <div class="d-flex gap-2 w-100">
+                <button id="pr" class="btn btn-outline-primary w-50" hidden>Previous</button>
+                <button id="n" class="btn btn-primary w-50" hidden>Next</button>
+            </div>
+
+            <form id="f" action="/learn" method="post" style="display: none;">
+                <input type="hidden" name="quiz" value="true">
+            </form>
+
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-success text-center">
+        <h1>Congratulations! 🎉</h1>
+        <p>You have studied all available words.</p>
+        <a href="/revise" class="btn btn-primary">Go to Revision</a>
+    </div>
+{% endif %}
+
+    <script>
+        const wordslist = {{ words | tojson | safe }};
+        let i = 0;
+
+        let h = document.querySelector('#h');
+        let p = document.querySelector('#p');
+        let button = document.querySelector('#b');
+        let next = document.querySelector('#n');
+        let previous = document.querySelector('#pr');
+        let finishForm = document.querySelector('#f');
+
+        function update_view() {
+            if (i == 0) {
+                previous.disabled = true;
+            } else if (i == wordslist.length - 1) {
+                next.disabled = true;
+                button.hidden = false;
+                button.innerHTML = "Go For The Quiz";
+                button.classList.remove('btn-primary');
+                button.classList.add('btn-success');
+            } else {
+                next.disabled = false;
+                previous.disabled = false;
+                next.hidden = false;
+                previous.hidden = false;
+                button.hidden = true;
+            }
+        }
+
+        function update(a) {
+            if (a == 1) {
+                if (i < wordslist.length) {
+                    i++;
+                    h.innerHTML = wordslist[i]["word"];
+                    p.innerHTML = wordslist[i]["definition"];
+                    update_view();
+                }
+            } else {
+                if (i > 0) {
+                    i--;
+                    h.innerHTML = wordslist[i]["word"];
+                    p.innerHTML = wordslist[i]["definition"];
+                    update_view();
+                }
+            }
+        }
+
+        function update_start() {
+            if (i == 0) {
+                h.innerHTML = wordslist[i]["word"];
+                p.innerHTML = wordslist[i]["definition"];
+
+                next.hidden = false;
+                previous.hidden = false;
+                button.hidden = true;
+            } else {
+                finishForm.submit();
+            }
+        }
+
+        next.addEventListener('click', function() { update(1) });
+        previous.addEventListener('click', function() { update(-1) });
+        button.addEventListener('click', function() { update_start() });
+    </script>
+
+{% endblock %}
